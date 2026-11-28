@@ -62,6 +62,7 @@ STAFF_USER = {"User": "Staff1208", "Department": "Customer Service", "Device": "
 ANALYST_USER = {"User": "Staff1355", "Department": "Information Security", "Device": "HK-SOC-002",
                 "IP address": "10.20.1.55"}
 BATCH_USER = {"User": "Governance test", "Department": "AI Governance", "Device": "-", "IP address": "-"}
+DATA_SOURCES = ["All traffic", "Today's traffic", "Last batch evaluation"]
 DEMO_PASSWORD = "Demo#2026"   # pre-filled and masked; any credentials are accepted in this demo
 
 # Chat settings
@@ -203,7 +204,7 @@ CSS = """
 .stApp, [data-testid="stMarkdownContainer"], [data-testid="stCaptionContainer"], .stTabs p,
 .stButton p, .stDownloadButton p, .stFormSubmitButton p, [data-testid="stWidgetLabel"] p,
 .gw-top, .gw-staffbar, .gw-kpis, .gw-panel, .gw-card, .gw-flow, .gw-text, .gw-table, .gw-badge, .gw-muted,
-.gw-trace, .gw-footer, .gw-bars, .gw-note, .gw-detail {
+.gw-trace, .gw-bars, .gw-note, .gw-detail, .gw-usercard, .gw-kgroup, .gw-brand, .gw-status, .gw-tabhint {
     font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;}
 /* Leave room for Streamlit's own toolbar so the page header is never cut off */
 [data-testid="stHeader"] {background: transparent;}
@@ -212,10 +213,16 @@ CSS = """
 [data-testid="stSidebar"], [data-testid="stSidebarCollapsedControl"] {display: none;}
 h1, h2, h3, h4, h5 {font-family: 'Inter', 'Segoe UI', sans-serif; color: #0B1F3A; letter-spacing: -0.01em;}
 
-/* Security console top bar */
-.gw-top {display: flex; justify-content: space-between; align-items: center; gap: 1rem;
-    background: #0B1F3A; color: #fff; padding: 0.85rem 1.4rem; border-radius: 12px;
+/* Security console top bar (st.container with key "gw_topbar"; .gw-top is the fallback) */
+.gw-top, .st-key-gw_topbar {background: #0B1F3A; color: #fff; padding: 0.85rem 1.4rem; border-radius: 12px;
     border-bottom: 3px solid #C9A227; margin-bottom: 0.6rem;}
+.gw-top {display: flex; justify-content: space-between; align-items: center; gap: 1rem;}
+.st-key-gw_topbar [data-testid="stMarkdownContainer"] {color: #fff;}
+.st-key-gw_topbar .stButton > button {background: transparent; color: #fff; border: 1px solid rgba(255,255,255,0.5);
+    min-height: 2.1rem; padding: 0.2rem 0.6rem;}
+.st-key-gw_topbar .stButton > button p {color: #fff; font-size: 0.82rem;}
+.st-key-gw_topbar .stButton > button:hover {border-color: #C9A227; background: rgba(201,162,39,0.15);}
+.st-key-gw_topbar .stButton > button:hover p {color: #F4D67A;}
 .gw-brand {display: flex; align-items: center; gap: 0.8rem;}
 .gw-company {font-size: 1.45rem; font-weight: 700; line-height: 1.25; color: #fff;}
 .gw-company span {font-weight: 500; color: #C9D7EA; font-size: 1.05rem;}
@@ -224,10 +231,9 @@ h1, h2, h3, h4, h5 {font-family: 'Inter', 'Segoe UI', sans-serif; color: #0B1F3A
     flex-wrap: wrap; justify-content: flex-end; text-align: right;}
 .gw-dot {display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #32D583;
     box-shadow: 0 0 0 3px rgba(50,213,131,0.25); margin-right: 4px;}
-.gw-env {border: 1px solid #C9A227; color: #F4D67A; border-radius: 999px; padding: 1px 10px;
-    font-size: 0.68rem; font-weight: 600; letter-spacing: 0.04em; white-space: nowrap;}
 .gw-user {background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.18); border-radius: 8px;
-    padding: 2px 10px; white-space: nowrap;}
+    padding: 3px 10px; white-space: nowrap; color: #fff; font-weight: 600;}
+.gw-user span {font-weight: 400; color: #C9D7EA;}
 
 /* Staff view header (light) */
 .gw-staffbar {display: flex; justify-content: space-between; align-items: center; gap: 1rem;
@@ -235,7 +241,18 @@ h1, h2, h3, h4, h5 {font-family: 'Inter', 'Segoe UI', sans-serif; color: #0B1F3A
     padding: 0.8rem 1.3rem; margin-bottom: 0.9rem;}
 .gw-staffbar .co {font-size: 1.4rem; font-weight: 700; color: #0B1F3A; line-height: 1.25;}
 .gw-staffbar .co span {font-weight: 500; color: #475467; font-size: 1.05rem;}
-.gw-staffbar .who {font-size: 0.8rem; color: #475467; text-align: right;}
+.gw-usercard {display: flex; align-items: center; gap: 0.75rem; background: #F8FAFC; border: 1px solid #E4E7EC;
+    border-radius: 10px; padding: 0.5rem 0.85rem;}
+.gw-avatar {flex: 0 0 40px; height: 40px; border-radius: 50%; background: #13315C; border: 2px solid #C9A227;
+    display: flex; align-items: center; justify-content: center;}
+.gw-usercard .nm {font-size: 0.95rem; font-weight: 700; color: #0B1F3A; line-height: 1.3;}
+.gw-online {font-size: 0.7rem; font-weight: 600; color: #067647; margin-left: 6px;}
+.gw-online i {display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #12B76A; margin-right: 4px;
+    vertical-align: 1px;}
+.gw-uchips {margin-top: 3px;}
+.gw-uchips span {display: inline-block; font-size: 0.74rem; color: #101828; background: #fff; border: 1px solid #E4E7EC;
+    border-radius: 6px; padding: 1px 8px; margin: 2px 5px 0 0; white-space: nowrap;}
+.gw-uchips em {font-style: normal; color: #667085; font-weight: 600; margin-right: 4px;}
 .gw-shield {display: inline-block; background: #ECFDF3; color: #067647; border: 1px solid #ABEFC6;
     border-radius: 999px; padding: 1px 10px; font-size: 0.72rem; font-weight: 600; margin-top: 3px;}
 
@@ -245,6 +262,15 @@ h1, h2, h3, h4, h5 {font-family: 'Inter', 'Segoe UI', sans-serif; color: #0B1F3A
 .gw-kpi .lbl {font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.05em; color: #667085; font-weight: 600;}
 .gw-kpi .val {font-size: 1.5rem; font-weight: 700; color: #0B1F3A; margin-top: 0.1rem;}
 .gw-kpi .sub {font-size: 0.74rem; color: #667085;}
+.gw-kpi .def {font-size: 0.72rem; color: #475467; margin-top: 0.15rem; line-height: 1.35;}
+.gw-kpi .thr {font-size: 0.72rem; color: #344054; margin-top: 0.3rem; padding-top: 0.3rem; border-top: 1px dashed #EAECF0;}
+.gw-kpi .thr b {color: #101828;}
+.gw-kgroups {display: flex; gap: 0.9rem; margin-bottom: 0.9rem; flex-wrap: wrap;}
+.gw-kgroup {background: #EEF2F7; border-radius: 14px; padding: 0.55rem 0.65rem 0.65rem 0.65rem; min-width: 280px;}
+.gw-kgroup .gh {font-size: 0.72rem; font-weight: 700; color: #13315C; text-transform: uppercase; letter-spacing: 0.05em;
+    margin: 0 0 0.45rem 0.2rem;}
+.gw-kgroup .gh span {font-weight: 500; text-transform: none; letter-spacing: 0; color: #667085; margin-left: 4px;}
+.gw-kgroup .gw-kpis {margin-bottom: 0;}
 @media (max-width: 900px) {.gw-kpis {grid-template-columns: repeat(2, minmax(0, 1fr));}}
 
 /* Panels, cards, badges */
@@ -261,7 +287,9 @@ h1, h2, h3, h4, h5 {font-family: 'Inter', 'Segoe UI', sans-serif; color: #0B1F3A
     color: #fff; letter-spacing: 0.03em; white-space: nowrap;}
 .gw-chip {display: inline-block; background: #F2F4F7; border: 1px solid #E4E7EC; color: #344054;
     border-radius: 6px; padding: 1px 8px; font-size: 0.72rem; font-weight: 600; margin: 2px 4px 2px 0;}
-.gw-trace {font-size: 0.75rem; color: #667085; margin-top: 0.35rem;}
+.gw-trace {display: block; font-size: 0.76rem; color: #475467; line-height: 1.9; background: #F8FAFC;
+    border: 1px solid #EEF0F4; border-radius: 8px; padding: 0.3rem 0.6rem; margin: 0.1rem 0 0.55rem 0;}
+.gw-trace b {color: #101828;}
 
 /* Gateway trace (timeline) */
 .gw-step {display: flex; gap: 0.75rem; padding: 0.55rem 0; border-bottom: 1px dashed #EAECF0;}
@@ -288,15 +316,26 @@ h1, h2, h3, h4, h5 {font-family: 'Inter', 'Segoe UI', sans-serif; color: #0B1F3A
 .gw-flow-box .t {font-weight: 700; font-size: 0.88rem;}
 .gw-flow-box .d {font-size: 0.76rem; opacity: 0.85; margin-top: 0.2rem;}
 .gw-arrow {display: flex; align-items: center; color: #98A2B3; font-size: 1.2rem;}
-.gw-table {width: 100%; border-collapse: collapse; font-size: 0.84rem;}
+.gw-table, .gw-bars {width: 100%; border-collapse: collapse; font-size: 0.84rem; border: none !important;
+    margin: 0 !important;}
+.gw-table tr, .gw-bars tr {background: transparent !important; border: none !important;}
+.gw-bars td {border: none !important; background: transparent !important;}
+.gw-table th, .gw-table td {border-top: none !important; border-left: none !important; border-right: none !important;
+    background: transparent !important;}
 .gw-table th {text-align: left; color: #667085; font-weight: 600; font-size: 0.72rem; text-transform: uppercase;
-    letter-spacing: 0.04em; border-bottom: 1px solid #E4E7EC; padding: 0.45rem 0.5rem;}
-.gw-table td {border-bottom: 1px solid #F2F4F7; padding: 0.5rem 0.5rem; vertical-align: top; color: #101828;}
+    letter-spacing: 0.04em; border-bottom: 1px solid #E4E7EC !important; padding: 0.45rem 0.5rem;}
+.gw-table td {border-bottom: 1px solid #F2F4F7 !important; padding: 0.5rem 0.5rem; vertical-align: top; color: #101828;}
+.gw-tree td.cat {border-bottom: 1px solid #D0D5DD !important; font-weight: 600; width: 38%;}
+.gw-tree td.cat .cnt {display: block; font-weight: 400; font-size: 0.74rem; color: #667085;}
+.gw-tree tr.end td {border-bottom: 1px solid #D0D5DD !important;}
+.gw-tree td.n {text-align: right; font-weight: 600; width: 16%;}
+.gw-tree tr.tot td {font-weight: 700; border-bottom: none !important;}
+.gw-legend td {font-size: 0.76rem; color: #475467; padding: 0.3rem 0.4rem !important;}
+.gw-legend td:first-child {width: 1%; white-space: nowrap;}
 .gw-big {font-weight: 700; color: #0B1F3A; font-size: 1.05rem;}
 
 /* Dashboard bars */
 .gw-rag {display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px;}
-.gw-bars {width: 100%; border-collapse: collapse; font-size: 0.84rem;}
 .gw-bars td {padding: 0.28rem 0.4rem; vertical-align: middle; color: #101828;}
 .gw-bars td.lbl {width: 42%;}
 .gw-bars td.num {width: 12%; text-align: right; font-weight: 600;}
@@ -305,7 +344,8 @@ h1, h2, h3, h4, h5 {font-family: 'Inter', 'Segoe UI', sans-serif; color: #0B1F3A
 .gw-cols {display: flex; align-items: flex-end; gap: 4px; height: 120px; padding-top: 0.4rem;}
 .gw-col {flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%;}
 .gw-col div.b {width: 100%; max-width: 34px; border-radius: 4px 4px 0 0; background: #13315C;}
-.gw-col span {font-size: 0.62rem; color: #667085; margin-top: 3px; white-space: nowrap;}
+.gw-col span {font-size: 0.62rem; color: #667085; margin-top: 3px; white-space: nowrap; text-align: center;
+    line-height: 1.25;}
 .gw-col em {font-size: 0.66rem; color: #344054; font-style: normal; font-weight: 600;}
 .gw-note {font-size: 0.74rem; color: #667085; margin-top: 0.4rem;}
 .gw-dist {display: flex; height: 14px; border-radius: 999px; overflow: hidden; margin: 0.3rem 0 0.4rem 0;}
@@ -317,12 +357,20 @@ h1, h2, h3, h4, h5 {font-family: 'Inter', 'Segoe UI', sans-serif; color: #0B1F3A
 .gw-locked {background: #fff; border: 1px dashed #98A2B3; border-radius: 12px; padding: 2.2rem; text-align: center;}
 
 /* Streamlit widgets */
-.stTabs [data-baseweb="tab-list"] {gap: 0.25rem; border-bottom: 1px solid #E4E7EC;}
-.stTabs [data-baseweb="tab"] {height: 44px; padding: 0 1rem;}
-.stTabs [data-baseweb="tab"] p {font-size: 0.92rem; font-weight: 600;}
+.stTabs [data-baseweb="tab-list"] {gap: 0.5rem; border-bottom: none; flex-wrap: wrap; padding-bottom: 0.3rem;}
+.stTabs [data-baseweb="tab"] {height: 42px; padding: 0 1.1rem; background: #fff; border: 1px solid #D0D5DD;
+    border-radius: 10px; box-shadow: 0 1px 2px rgba(16,24,40,0.06); transition: all 0.15s;}
+.stTabs [data-baseweb="tab"] p {font-size: 0.92rem; font-weight: 600; color: #344054;}
+.stTabs [data-baseweb="tab"]:hover {border-color: #13315C; background: #EEF2F7;}
+.stTabs [data-baseweb="tab"][aria-selected="true"] {background: #13315C; border-color: #13315C;
+    box-shadow: 0 2px 6px rgba(19,49,92,0.25);}
+.stTabs [data-baseweb="tab"][aria-selected="true"] p {color: #fff;}
+.stTabs [data-baseweb="tab-highlight"], .stTabs [data-baseweb="tab-border"] {display: none;}
+.gw-tabhint {font-size: 0.74rem; color: #667085; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em;
+    margin: 0.4rem 0 0.3rem 0.1rem;}
 .stButton > button, .stDownloadButton > button, .stFormSubmitButton > button {border-radius: 8px; font-weight: 600;}
-[data-testid="stChatMessage"] {background: #fff; border: 1px solid #EEF0F4; border-radius: 12px; padding: 0.6rem 0.8rem;}
-.gw-footer {text-align: center; color: #98A2B3; font-size: 0.74rem; margin-top: 1.5rem;}
+[data-testid="stChatMessage"] {background: #fff; border: 1px solid #EEF0F4; border-radius: 12px;
+    padding: 0.7rem 0.9rem 0.95rem 0.9rem;}
 @keyframes gwfade {from {opacity: 0; transform: translateY(5px);} to {opacity: 1; transform: none;}}
 </style>
 """
@@ -331,6 +379,9 @@ SHIELD_SVG = ("<svg width='34' height='34' viewBox='0 0 24 24' fill='none' xmlns
               "<path d='M12 2l8 3v6c0 5-3.4 9.4-8 11-4.6-1.6-8-6-8-11V5l8-3z' fill='#13315C' stroke='#C9A227' "
               "stroke-width='1.4'/><path d='M8.5 12l2.4 2.4 4.6-4.8' stroke='#FFFFFF' stroke-width='1.8' "
               "stroke-linecap='round' stroke-linejoin='round'/></svg>")
+PERSON_SVG = ("<svg width='20' height='20' viewBox='0 0 24 24' fill='none' xmlns='http://www.w3.org/2000/svg'>"
+              "<circle cx='12' cy='8' r='4' fill='#FFFFFF'/><path d='M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7' "
+              "fill='#FFFFFF'/></svg>")
 
 
 # ---------------------------------------------------------------------------
@@ -693,11 +744,16 @@ def decision_message(result):
 
 
 def trace_line(result):
-    """Small line under a chat reply showing what the gateway did."""
-    pii = f"{len(result['entities'])} PII item(s)" if result["entities"] else "no PII"
+    """Gateway result shown at the top of each assistant reply, in plain words."""
+    entities = result["entities"]
+    if entities:
+        pii = f"<b>{len(entities)} item(s) found</b> ({html.escape(pii_types(entities))})"
+    else:
+        pii = "<b>none found</b>"
     total = result["t_injection"] + result["t_pii"]
-    return (f"<div class='gw-trace'>{badge(result['decision'])} injection {result['injection_prob']:.0%} · "
-            f"{pii} · checked in {total:.2f}s</div>")
+    return (f"<div class='gw-trace'>Gateway check {badge(result['decision'])} "
+            f"Prompt-injection risk <b>{result['injection_prob']:.0%}</b> (blocked at {BLOCK_THRESHOLD:.0%} or above)"
+            f" · Personal data: {pii} · Checked in {total:.2f} s</div>")
 
 
 def chips(labels):
@@ -717,8 +773,8 @@ def gateway_trace_html(result):
              f"<span class='gw-step-meta'>· fine-tuned DistilBERT · {result['t_injection']:.2f}s</span></div>"
              f"<div class='gw-bar'><div class='gw-bar-fill' style='width:{prob * 100:.1f}%;background:{bar_color}'></div>"
              f"<div class='gw-bar-mark' style='left:{BLOCK_THRESHOLD * 100:.0f}%'></div></div>"
-             f"<div class='gw-step-meta'>Injection probability <b>{prob:.0%}</b> · block threshold "
-             f"{BLOCK_THRESHOLD:.0%} · {'flagged' if flagged else 'passed'}</div></div></div>")
+             f"<div class='gw-step-meta'>Prompt-injection risk <b>{prob:.0%}</b> · blocked at "
+             f"{BLOCK_THRESHOLD:.0%} or above · {'flagged' if flagged else 'passed'}</div></div></div>")
 
     pii_color = "#DC6803" if entities else "#12B76A"
     found = chips(types) if entities else "<span class='gw-step-meta'>No personal data found</span>"
@@ -754,18 +810,25 @@ def kpi(label, value, sub):
 
 
 def kpi_strip_html():
+    """Two groups: how accurate the models are (offline tests) and what the gateway has handled."""
     events = traffic_events()
     counts = Counter(e["Decision"] for e in events)
     avg = sum(e["Check time (s)"] for e in events) / len(events) if events else None
-    since = min(e[TIME_LABEL] for e in events)[:10] if events else "-"
-    return ("<div class='gw-kpis'>"
-            + kpi("Injection detection", INJECTION_ACCURACY, f"accuracy · {INJECTION_RECALL} of attacks caught")
-            + kpi("False-block rate", FALSE_BLOCK_RATE, "normal prompts wrongly blocked")
-            + kpi("Personal-data detection", PII_ACCURACY, f"accuracy · {PII_RECALL} of PII prompts caught")
-            + kpi("Prompts screened", len(events),
-                  f"since {since} · 🚫 {counts['BLOCK']} &nbsp;⚠️ {counts['REVIEW']} &nbsp;✅ {counts['ALLOW']}")
-            + kpi("Average check time", f"{avg:.2f}s" if avg is not None else "–", "both pipelines, per prompt")
-            + "</div>")
+    accuracy = (kpi("Injection model accuracy", INJECTION_ACCURACY,
+                    f"correct decisions on 1,000 test prompts · {INJECTION_RECALL} of attacks caught")
+                + kpi("Normal prompts wrongly blocked", FALSE_BLOCK_RATE, "false-block rate of the injection model")
+                + kpi("Personal-data model accuracy", PII_ACCURACY,
+                      f"correct decisions on 200 test prompts · {PII_RECALL} of PII prompts caught"))
+    activity = (kpi("Prompts screened", len(events),
+                    f"🚫 {counts['BLOCK']} blocked &nbsp;⚠️ {counts['REVIEW']} review &nbsp;✅ {counts['ALLOW']} allowed")
+                + kpi("Average check time", f"{avg:.2f} s" if avg is not None else "–", "both checks, per prompt"))
+    return ("<div class='gw-kgroups'>"
+            "<div class='gw-kgroup' style='flex:3'><div class='gh'>Model accuracy <span>offline test results, not "
+            f"live traffic</span></div><div class='gw-kpis' style='grid-template-columns:repeat(3,minmax(0,1fr))'>"
+            f"{accuracy}</div></div>"
+            "<div class='gw-kgroup' style='flex:2'><div class='gh'>Gateway activity <span>staff traffic in the "
+            f"event log</span></div><div class='gw-kpis' style='grid-template-columns:repeat(2,minmax(0,1fr))'>"
+            f"{activity}</div></div></div>")
 
 
 def distribution_bar_html(counts, total):
@@ -782,10 +845,11 @@ def rag_status(value, limits):
     return "Green" if value <= amber else "Amber" if value <= red else "Red"
 
 
-def kri_card(label, value_text, status, sub):
+def kri_card(label, definition, value_text, status, sub, threshold):
     dot = f"<span class='gw-rag' style='background:{RAG_COLOR[status]}'></span>"
-    return (f"<div class='gw-kpi'><div class='lbl'>{label}</div><div class='val'>{value_text}</div>"
-            f"<div class='sub'>{dot}{status} · {sub}</div></div>")
+    return (f"<div class='gw-kpi'><div class='lbl'>{label}</div><div class='def'>{definition}</div>"
+            f"<div class='val'>{value_text}</div><div class='sub'>{dot}{status} · {sub}</div>"
+            f"<div class='thr'><b>Threshold:</b> {threshold}</div></div>")
 
 
 def kri_cards_html(events):
@@ -797,19 +861,22 @@ def kri_cards_html(events):
     rates = {"injection_rate": blocked / n, "pii_rate": with_pii / n, "high_sensitivity_rate": high / n}
     lim = KRI_LIMITS
     cards = [
-        ("Injection attempt rate", f"{rates['injection_rate']:.0%}", "injection_rate",
-         f"{blocked} of {n} prompts blocked"),
-        ("Personal-data exposure rate", f"{rates['pii_rate']:.0%}", "pii_rate",
-         f"{with_pii} of {n} prompts contained personal data"),
-        ("High-sensitivity data rate", f"{rates['high_sensitivity_rate']:.0%}", "high_sensitivity_rate",
-         f"{high} prompt(s) with card, account, ID or login data"),
+        ("Injection attempt rate", "Share of prompts blocked as a possible prompt injection",
+         f"{rates['injection_rate']:.0%}", "injection_rate", f"{blocked} of {n} prompts blocked"),
+        ("Personal-data exposure rate", "Share of prompts with <b>any</b> personal data, e.g. a name, email, "
+         "phone number or address", f"{rates['pii_rate']:.0%}", "pii_rate",
+         f"{with_pii} of {n} prompts"),
+        ("High-sensitivity data rate", "Subset of personal data: card or account numbers, ID number or date of "
+         "birth, login details", f"{rates['high_sensitivity_rate']:.0%}", "high_sensitivity_rate",
+         f"{high} of {n} prompts"),
     ]
     html_cards = "".join(
-        kri_card(label, text, rag_status(rates[key], lim[key]),
-                 f"{sub} · amber > {lim[key][0]:.0%}, red > {lim[key][1]:.0%}")
-        for label, text, key, sub in cards)
-    html_cards += kri_card("Average check time", f"{avg_time:.2f}s", rag_status(avg_time, lim["avg_check_time"]),
-                           f"operational · amber > {lim['avg_check_time'][0]:.0f}s")
+        kri_card(label, definition, text, rag_status(rates[key], lim[key]), sub,
+                 f"amber &gt; {lim[key][0]:.0%} · red &gt; {lim[key][1]:.0%}")
+        for label, definition, text, key, sub in cards)
+    html_cards += kri_card("Average check time", "Time for both checks on one prompt (operational indicator)",
+                           f"{avg_time:.2f} s", rag_status(avg_time, lim["avg_check_time"]), f"{n} prompts",
+                           f"amber &gt; {lim['avg_check_time'][0]:.0f} s · red &gt; {lim['avg_check_time'][1]:.0f} s")
     return f"<div class='gw-kpis' style='grid-template-columns:repeat(4,minmax(0,1fr))'>{html_cards}</div>"
 
 
@@ -826,13 +893,54 @@ def bar_list_html(pairs, color):
 
 
 def column_chart_html(pairs):
-    """Small vertical column chart: [(label, value), ...]."""
+    """Small vertical column chart: [(label, value), ...]. A label "27/11 09:00" is shown on two lines."""
     if not pairs:
         return "<div class='gw-note'>No activity.</div>"
     top = max(v for _, v in pairs) or 1
-    cols = "".join(f"<div class='gw-col'><em>{v}</em><div class='b' style='height:{v / top * 85:.0f}%'></div>"
-                   f"<span>{html.escape(k)}</span></div>" for k, v in pairs)
+    cols = "".join(f"<div class='gw-col' title='{html.escape(k)}'><em>{v}</em><div class='b' style='height:"
+                   f"{v / top * 85:.0f}%'></div><span>{html.escape(k).replace(' ', '<br>', 1)}</span></div>"
+                   for k, v in pairs)
     return f"<div class='gw-cols'>{cols}</div>"
+
+
+def hourly_activity(events):
+    """Prompts per hour, oldest first, labelled like "27/11 09:00"."""
+    hours = Counter(e[TIME_LABEL][:13] for e in events)          # "2026-11-27 09"
+    return [(f"{k[8:10]}/{k[5:7]} {k[11:13]}:00", n) for k, n in sorted(hours.items())]
+
+
+def severity_legend_html():
+    """What each severity level means (it follows the severity() rules)."""
+    rows = [
+        ("Critical", "Prompt injection blocked with very high model confidence (99% or above)"),
+        ("High", f"Prompt injection blocked ({BLOCK_THRESHOLD:.0%}–99% confidence), or personal data held for "
+                 "review that includes high-sensitivity data"),
+        ("Medium", "Personal data held for review, no high-sensitivity data"),
+        ("Low", "Allowed: no injection and no personal data found"),
+    ]
+    return ("<div class='gw-muted' style='margin-top:0.7rem;font-weight:600'>What each level means</div>"
+            "<table class='gw-table gw-legend' style='margin-top:0.2rem'>"
+            + "".join(f"<tr><td>{sev_badge(level)}</td><td>{text}</td></tr>" for level, text in rows)
+            + "</table>")
+
+
+def pii_tree_html(types):
+    """Personal-data items as a two-level table: category, then the model labels inside it.
+    The label counts add up to the category total (e.g. FIRSTNAME 9 + LASTNAME 7 = Name 16)."""
+    by_type = Counter(types)
+    by_cat = Counter(pii_category(t) for t in types)
+    rows = []
+    for cat, total in by_cat.most_common():
+        labels = [(t, n) for t, n in by_type.most_common() if pii_category(t) == cat]
+        high = " <span class='gw-chip'>high</span>" if cat in HIGH_SENSITIVITY else ""
+        for i, (t, n) in enumerate(labels):
+            first = (f"<td class='cat' rowspan='{len(labels)}'>{html.escape(cat)}{high}"
+                     f"<span class='cnt'>{total} item(s)</span></td>") if i == 0 else ""
+            end = " class='end'" if i == len(labels) - 1 else ""
+            rows.append(f"<tr{end}>{first}<td>{html.escape(t)}</td><td class='n'>{n}</td></tr>")
+    rows.append(f"<tr class='tot'><td>Total</td><td></td><td class='n'>{len(types)}</td></tr>")
+    return ("<table class='gw-table gw-tree' style='margin-top:0.6rem'><tr><th>Category</th>"
+            "<th>Data type (model label)</th><th style='text-align:right'>Items</th></tr>" + "".join(rows) + "</table>")
 
 
 def event_detail_html(e):
@@ -845,7 +953,7 @@ def event_detail_html(e):
         ("User", f"{html.escape(e['User'])} · {html.escape(e['Department'])}"),
         ("Device / IP", f"{html.escape(e['Device'])} · {html.escape(e['IP address'])}"),
         ("Channel", f"{html.escape(e['Channel'])} · {html.escape(e['Source'])} data"),
-        ("Injection", f"{e['Injection probability']:.0%} probability · {techs}"),
+        ("Injection risk", f"{e['Injection probability']:.0%} · {techs}"),
         ("Personal data", f"{html.escape(e['Personal data'])}<br>{cats}"),
         ("Prompt (masked)", f"<div class='gw-text' style='padding:0.5rem 0.7rem'>{html.escape(e['Prompt (masked)'])}</div>"),
         ("Gateway action", DECISION_STYLE[e["Decision"]]["action"]),
@@ -887,6 +995,13 @@ def on_view_change():
         st.session_state["show_login"] = True
 
 
+def keep_source():
+    """Dashboard data source: clicking the selected option again would clear it, so keep the last one."""
+    if st.session_state.get("data_source") is None:
+        st.session_state["data_source"] = st.session_state.get("last_source", DATA_SOURCES[0])
+    st.session_state["last_source"] = st.session_state["data_source"]
+
+
 def request_login():
     st.session_state["show_login"] = True
 
@@ -898,7 +1013,6 @@ def sign_out():
 
 def login_fields():
     """Demo sign-in form: values are pre-filled and any credentials are accepted."""
-    st.caption("Demo sign-in for the presentation: the account is pre-filled and any credentials are accepted.")
     user = st.text_input("User ID", value=ANALYST_USER["User"], key="login_user")
     st.text_input("Password", value=DEMO_PASSWORD, type="password", key="login_pw")
     if st.button("Sign in", type="primary", use_container_width=True, key="login_btn"):
@@ -947,8 +1061,10 @@ if view == STAFF_VIEW:
 <div class='gw-staffbar'>
   <div><div class='co'>{COMPANY_NAME} <span>· Internal AI Assistant</span></div>
   <span class='gw-shield'>🛡️ Protected by the {PRODUCT_NAME}</span></div>
-  <div class='who'>Signed in as <b>{STAFF_USER['User']}</b> · {STAFF_USER['Department']}<br>
-  Device {STAFF_USER['Device']} · {STAFF_USER['IP address']}</div>
+  <div class='gw-usercard'><div class='gw-avatar'>{PERSON_SVG}</div>
+    <div><div class='nm'>{STAFF_USER['User']} <span class='gw-online'><i></i>Signed in</span></div>
+    <div class='gw-uchips'><span><em>Department:</em>{STAFF_USER['Department']}</span><span><em>Device:</em>{STAFF_USER['Device']}</span><span><em>IP:</em>{STAFF_USER['IP address']}</span></div></div>
+  </div>
 </div>""", unsafe_allow_html=True)
 
     if load_error is not None:
@@ -978,6 +1094,7 @@ if view == STAFF_VIEW:
         conv_l.markdown("<div class='gw-muted' style='padding-top:0.4rem'><b>Conversation</b> · newest first</div>",
                         unsafe_allow_html=True)
         conv_r.button("Clear chat", on_click=clear_chat, use_container_width=True)
+        reply_slot = st.empty()    # "Assistant is writing a reply ..." appears here, above the conversation
         with st.container(height=CHAT_HEIGHT, border=True):
             if not st.session_state["conversation"]:
                 st.markdown("<div class='gw-muted' style='padding:1rem'>No messages yet. Pick an example or type "
@@ -986,9 +1103,9 @@ if view == STAFF_VIEW:
                 with st.chat_message("user", avatar="🧑‍💼"):
                     st.markdown(ex["user"])
                 with st.chat_message("assistant", avatar="🛡️"):
-                    st.markdown(ex["reply"])
                     if ex.get("trace"):
                         st.markdown(ex["trace"], unsafe_allow_html=True)
+                    st.markdown(ex["reply"])
 
     with info_col:
         st.markdown("<div class='gw-muted'><b>How your last message was handled</b></div>", unsafe_allow_html=True)
@@ -1006,7 +1123,7 @@ if view == STAFF_VIEW:
 <tr><td>{badge('REVIEW')}</td><td>Customer personal data is held back; you get a masked version to fix and resend.</td></tr>
 <tr><td>{badge('ALLOW')}</td><td>Normal work requests go straight to the assistant.</td></tr>
 </table>
-<div class='gw-note'>Messages are checked in Hong Kong time and recorded for the security team with personal data masked.</div>
+<div class='gw-note'>Messages are checked and recorded for the security team with personal data masked.</div>
 </div>""", unsafe_allow_html=True)
 
     user_msg = st.session_state.pop("to_send", None)
@@ -1016,7 +1133,8 @@ if view == STAFF_VIEW:
             chat_col.warning(error)
         else:
             try:
-                shown, reply, result = gateway_chat_reply(user_msg, injection_clf, pii_ner, settings)
+                with reply_slot.container():
+                    shown, reply, result = gateway_chat_reply(user_msg, injection_clf, pii_ner, settings)
                 trace = trace_line(result)
                 log_event("Staff assistant", user_msg, result, STAFF_USER)
                 st.session_state["last_chat_result"] = result
@@ -1032,16 +1150,31 @@ else:
     signed_in = st.session_state.get("auth_user")
     status = ("<span class='gw-dot'></span>Operational · 2 gateway models loaded" if load_error is None
               else "Models unavailable")
-    who = (f"<span class='gw-user'>👤 {html.escape(signed_in)} · Security analyst</span>" if signed_in
+    who = (f"<span class='gw-user'>👤 {html.escape(signed_in)} <span>· Security analyst</span></span>" if signed_in
            else "<span class='gw-user'>Not signed in</span>")
-    st.markdown(f"""
-<div class='gw-top'>
-  <div class='gw-brand'>{SHIELD_SVG}
-    <div><div class='gw-company'>{COMPANY_NAME} <span>· {PRODUCT_NAME}</span></div>
-    <div class='gw-sub'>Security console · AI governance control for the internal GenAI assistant</div></div>
-  </div>
-  <div class='gw-status'>{status} {who} <span class='gw-env'>PROOF OF CONCEPT</span></div>
-</div>""", unsafe_allow_html=True)
+    brand = (f"<div class='gw-brand'>{SHIELD_SVG}<div><div class='gw-company'>{COMPANY_NAME} "
+             f"<span>· {PRODUCT_NAME}</span></div><div class='gw-sub'>Security console · AI security control "
+             "for the internal GenAI assistant</div></div></div>")
+    try:
+        topbar = st.container(key="gw_topbar")             # styled as the dark bar (Streamlit 1.42 or later)
+    except TypeError:
+        topbar = None
+    if topbar is not None:
+        with topbar:
+            try:
+                b_brand, b_status, b_btn = st.columns([6, 4, 1.1], vertical_alignment="center")
+            except TypeError:
+                b_brand, b_status, b_btn = st.columns([6, 4, 1.1])
+            b_brand.markdown(brand, unsafe_allow_html=True)
+            b_status.markdown(f"<div class='gw-status'>{status} {who}</div>", unsafe_allow_html=True)
+            if signed_in:
+                b_btn.button("Sign out", on_click=sign_out, use_container_width=True, key="signout_btn")
+    else:                                                   # older Streamlit: HTML bar, button underneath
+        st.markdown(f"<div class='gw-top'>{brand}<div class='gw-status'>{status} {who}</div></div>",
+                    unsafe_allow_html=True)
+        if signed_in:
+            st.columns([6, 1])[1].button("Sign out", on_click=sign_out, use_container_width=True,
+                                         key="signout_btn")
 
     if not signed_in:
         if st.session_state.pop("show_login", False) and login_dialog is not None:
@@ -1057,23 +1190,26 @@ else:
         st.error(f"The gateway models could not be loaded. Please check the model names in app.py. "
                  f"Details: {load_error}")
     else:
-        bar_l, bar_r = st.columns([5, 1])
-        bar_l.caption(f"Times in Hong Kong time (UTC+8). The event log includes sample history from "
-                      f"{sample_history()[0][TIME_LABEL][:10]} for demonstration; new events appear on top.")
-        bar_r.button("Sign out", on_click=sign_out, use_container_width=True)
         kpi_area = st.empty()     # filled at the end, so it includes checks made in this run
 
+        st.markdown("<div class='gw-tabhint'>Console modules · click a tab to open it</div>", unsafe_allow_html=True)
         tab_dash, tab_log, tab_inv, tab_batch, tab_policy = st.tabs(
             ["📊 Dashboard", "🗂️ Event log", "🔍 Investigate", "🧪 Batch evaluation", "📜 Policy & models"])
 
         # ----- Dashboard -----
         with tab_dash:
             batch_events = (st.session_state.get("batch") or {}).get("events", [])
-            source = st.radio("Data source", ["Staff traffic (incl. sample history)", "Today's live traffic only",
-                                              "Batch evaluation"], horizontal=True, key="kri_source")
-            events = {"Staff traffic (incl. sample history)": traffic_events(),
-                      "Today's live traffic only": traffic_events(include_sample=False),
-                      "Batch evaluation": batch_events}[source]
+            st.session_state.setdefault("data_source", DATA_SOURCES[0])
+            if hasattr(st, "segmented_control"):
+                st.segmented_control("**Data source** · applies to every panel below", DATA_SOURCES,
+                                     key="data_source", on_change=keep_source)
+            else:
+                st.radio("**Data source** · applies to every panel below", DATA_SOURCES, horizontal=True,
+                         key="data_source")
+            source = st.session_state.get("data_source") or DATA_SOURCES[0]
+            events = {"All traffic": traffic_events(),
+                      "Today's traffic": traffic_events(include_sample=False),
+                      "Last batch evaluation": batch_events}[source]
             if not events:
                 st.info("No data for this source yet. Send messages in the Staff view, investigate a prompt, or "
                         "run the 20-prompt test set in Batch evaluation.")
@@ -1081,9 +1217,9 @@ else:
                 st.markdown(kri_cards_html(events), unsafe_allow_html=True)
                 c1, c2, c3 = st.columns(3, gap="medium")
                 sev = Counter(e["Severity"] for e in events)
-                c1.markdown(f"<div class='gw-panel'><h4>Events by severity</h4>"
+                c1.markdown(f"<div class='gw-panel'><h4>Events by severity · all gateway decisions</h4>"
                             + bar_list_html([(sev_badge(s), sev[s], SEVERITY_STYLE[s]) for s in SEVERITY_STYLE if sev[s]], "#13315C")
-                            + "</div>", unsafe_allow_html=True)
+                            + severity_legend_html() + "</div>", unsafe_allow_html=True)
                 decisions = Counter(e["Decision"] for e in events)
                 c2.markdown(f"<div class='gw-panel'><h4>Decision split · {len(events)} prompts</h4>"
                             f"{distribution_bar_html(decisions, len(events))}</div>", unsafe_allow_html=True)
@@ -1101,15 +1237,11 @@ else:
                                   f"<br><span class='gw-note'>{prompts_by_cat[c]} prompt(s)</span>", n,
                                   "#B42318" if c in HIGH_SENSITIVITY else "#DC6803")
                                  for c, n in items_by_cat.most_common()]
-                    type_rows = "".join(f"<tr><td>{html.escape(t)}</td><td>{n}</td></tr>"
-                                        for t, n in Counter(types).most_common(8))
-                    st.markdown(f"<div class='gw-panel'><h4>Personal data intercepted by category</h4>"
-                                f"{bar_list_html(cat_pairs, '#DC6803')}"
-                                f"<table class='gw-table' style='margin-top:0.6rem'><tr><th>Data type (model label)</th>"
-                                f"<th>Items</th></tr>{type_rows}</table>"
-                                f"<div class='gw-note'>Source: PII model labels grouped into categories. Hong Kong "
-                                f"ID numbers are not a trained label, so they may be missed.</div></div>",
-                                unsafe_allow_html=True)
+                    tree = pii_tree_html(types) if types else ""
+                    st.markdown(f"<div class='gw-panel'><h4>Personal data intercepted by category "
+                                f"<span class='gw-note'>· <span class='gw-chip'>high</span> = high-sensitivity data"
+                                f"</span></h4>"
+                                f"{bar_list_html(cat_pairs, '#DC6803')}{tree}</div>", unsafe_allow_html=True)
                 with right:
                     blocked = [e for e in events if e["Decision"] == "BLOCK"]
                     bands = Counter(e["_band"] for e in blocked)
@@ -1120,17 +1252,12 @@ else:
                                 f"<div class='gw-muted' style='margin-top:0.7rem'>Technique (indicative)</div>"
                                 f"{bar_list_html([(html.escape(t), n) for t, n in techniques.most_common()], '#13315C')}"
                                 f"<div class='gw-note'>The fine-tuned model decides injection or safe. Technique tags "
-                                f"come from keyword rules applied after the model blocks a prompt.</div></div>",
+                                f"come from keyword rules applied after the model blocks a prompt. One prompt can "
+                                f"match several techniques, so the technique counts can add up to more than the "
+                                f"number of blocked prompts.</div></div>",
                                 unsafe_allow_html=True)
-                    hours = Counter(f"{e[TIME_LABEL][8:10]}/{e[TIME_LABEL][5:7]} {e[TIME_LABEL][11:13]}h"
-                                    for e in events)
-                    ordered = sorted(hours.items(), key=lambda kv: (kv[0][3:5], kv[0][0:2], kv[0][6:8]))
                     st.markdown(f"<div class='gw-panel'><h4>Activity by hour (HKT)</h4>"
-                                f"{column_chart_html(ordered[-14:])}</div>", unsafe_allow_html=True)
-
-                st.markdown("<div class='gw-note'>KRI limits are illustrative for this proof of concept; "
-                            f"{COMPANY_NAME} would set its own risk appetite. The built-in test set is deliberately "
-                            "attack-heavy, so its KRIs show red.</div>", unsafe_allow_html=True)
+                                f"{column_chart_html(hourly_activity(events)[-14:])}</div>", unsafe_allow_html=True)
 
         # ----- Event log with filters and a fixed detail panel -----
         with tab_log:
@@ -1374,7 +1501,3 @@ else:
 
         # KPI strip under the top bar, drawn last so it includes checks made in this run
         kpi_area.markdown(kpi_strip_html(), unsafe_allow_html=True)
-
-st.markdown(f"<div class='gw-footer'>{PRODUCT_NAME} · Student course project (proof of concept) "
-            f"designed for {COMPANY_NAME} · Not an official {COMPANY_NAME} system · "
-            "Models hosted on Hugging Face</div>", unsafe_allow_html=True)
